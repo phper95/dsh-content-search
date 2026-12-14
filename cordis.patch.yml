@@ -2,4 +2,4 @@
 # 本文件插入插件行（host 半 = 包默认导出；client 半 = dsh.client 标记扫描）。
 - insert:
     - id: content-search
-      name: dsh-content-search
+      name: '@phper95/dsh-content-search'

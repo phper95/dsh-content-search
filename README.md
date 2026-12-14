@@ -52,8 +52,8 @@
 **1. 获取插件源码**
 
 ```bash
-git clone https://github.com/animerqi/dsh-content-search.git
-# 或下载 ZIP 并解压：https://github.com/animerqi/dsh-content-search/archive/refs/heads/main.zip
+git clone https://github.com/phper95/dsh-content-search.git
+# 或下载 ZIP 并解压：https://github.com/phper95/dsh-content-search/archive/refs/heads/main.zip
 ```
 
 **2. 复制到 DSH 插件目录**
@@ -73,7 +73,7 @@ cp -r dsh-content-search ~/.dsh/plugins/dsh-content-search
 mklink /J "%APPDATA%\DeepWharf\harness\profiles\node_modules\dsh-content-search" "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search"
 
 # 其他系统
-ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/dsh-content-search
+ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/@phper95/dsh-content-search
 ```
 
 **4. 注册插件**
@@ -83,11 +83,11 @@ ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/dsh-content
 ```json
 {
   "dependencies": {
-    "dsh-content-search": "link:../../plugins/dsh-content-search"
+    "@phper95/dsh-content-search": "link:../../plugins/dsh-content-search"
   },
   "dsh": {
     "profile": {
-      "bundles": ["...已有的...", "dsh-content-search"]
+      "bundles": ["...已有的...", "@phper95/dsh-content-search"]
     }
   }
 }
@@ -101,7 +101,7 @@ ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/dsh-content
 ```yaml
 - insert:
     - id: content-search
-      name: dsh-content-search
+      name: '@phper95/dsh-content-search'
 ```
 
 </details>
