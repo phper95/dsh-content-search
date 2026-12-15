@@ -2,7 +2,20 @@
 
 > A global conversation-content search plugin for DeepSeek Harness: **full-text search across all workspaces and sessions**, message-level hits, keyword highlighting, and **one-click jump to the exact message**.
 
-[中文 README](./README.md) | [GitHub Repository](https://github.com/animerqi/dsh-content-search)
+[中文 README](./README.md) | [GitHub Repository](https://github.com/phper95/dsh-content-search) | [npm](https://www.npmjs.com/package/@phper95/dsh-content-search)
+
+## ⚠️ About this project
+
+Forked from [animerqi/dsh-global-search](https://github.com/animerqi/dsh-global-search) (MIT),
+with fixes for **dsh 0.2.3+ (`session.v4` log format)**: the original was completely unusable there.
+
+| # | Issue | Symptom | Fix |
+|---|---|---|---|
+| 1 | Log filename hard-coded as `session.jsonl.zstd` | 0 sessions indexed, search always empty | Probe `session*.jsonl(.zstd)` automatically |
+| 2 | Click used `ctx.get('sessions').open()` | Service gone in newer dsh, click did nothing | Use `uiWorkspace.openSession(id)`, keep old API as fallback |
+| 3 | Role filter ran before text matching | Correct message filtered out by `[data-message-bubble]`, never located | Text match first, role only as fallback check |
+
+Original work © animerqi — see [LICENSE](./LICENSE).
 
 ## ✨ Features
 
@@ -34,69 +47,91 @@ The plugin installs under the DSH data directory. Find yours first:
 
 The steps below use `%APPDATA%\DeepWharf\harness` as an example — replace it with your actual path.
 
-### Method 1: Manual install (universal, recommended)
+### Method 1: npm install (recommended)
 
-**1. Get the plugin source**
+Published on npm: **[@phper95/dsh-content-search](https://www.npmjs.com/package/@phper95/dsh-content-search)**
 
 ```bash
-git clone https://github.com/animerqi/dsh-content-search.git
-# or download the ZIP: https://github.com/animerqi/dsh-content-search/archive/refs/heads/main.zip
+dsh plugin --profile web add @phper95/dsh-content-search
 ```
 
-**2. Copy into the DSH plugins directory**
+This installs the package into the profile (`~/.dsh/profiles/web/`) and registers it in
+`dsh.profile.bundles`. The bundle's own `cordis.patch.yml` is merged by dsh automatically.
+
+Restart afterwards:
 
 ```bash
-# Windows (PowerShell)
-Copy-Item -Recurse dsh-content-search "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search"
+systemctl --user restart dsh-web        # or restart the desktop app
+```
 
-# Other systems
+<details>
+<summary>Equivalent manual steps if the command is unavailable</summary>
+
+```bash
+# 1. install into the profile
+cd ~/.dsh/profiles/web && pnpm add @phper95/dsh-content-search
+
+# 2. register the bundle (edit package.json, append to dsh.profile.bundles)
+#    "@phper95/dsh-content-search"
+
+# 3. restart
+systemctl --user restart dsh-web
+```
+
+</details>
+
+### Method 2: Local source install (development / unpublished)
+
+```bash
+git clone https://github.com/phper95/dsh-content-search.git
 cp -r dsh-content-search ~/.dsh/plugins/dsh-content-search
+
+# scoped packages need two directory levels
+mkdir -p ~/.dsh/profiles/node_modules/@phper95
+ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/@phper95/dsh-content-search
 ```
 
-**3. Create a Junction / symlink (so the package resolver can find the plugin)**
+Then edit `~/.dsh/profiles/web/package.json`:
 
-```bash
-# Windows (mklink may require admin or Developer Mode)
-mklink /J "%APPDATA%\DeepWharf\harness\profiles\node_modules\dsh-content-search" "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search"
-
-# Other systems
-ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/dsh-content-search
+```json
+{
+  "dependencies": {
+    "@phper95/dsh-content-search": "link:../../plugins/dsh-content-search"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["...existing...", "@phper95/dsh-content-search"]
+    }
+  }
+}
 ```
-
-**4. Register the plugin (edit `profiles/web/cordis.patch.yml`)**
-
-Append at the end of the file:
-
-```yaml
-- insert:
-    - id: content-search
-      name: dsh-content-search
-```
-
-**5. Restart DeepSeek Harness**
-
-After restart, a **「内容搜索 / Content Search」** button appears at the bottom of the sidebar — installation succeeded.
-
-### Method 2: `dsh plugin` command (if available in your environment)
-
-```bash
-dsh plugin --profile web add link:..\..\plugins\dsh-content-search
-```
-
-> This command essentially forwards to pnpm to install the dependency; check `dsh plugin --help` on your machine for exact usage. Method 1 is the most universal and reliable.
 
 ### Verify the installation
 
 - ✅ A **「内容搜索 / Content Search」** button appears at the bottom of the sidebar (or press **Ctrl+F**)
 - ✅ Typing a keyword finds content from historical sessions
-- ✅ `http://127.0.0.1:<port>/api/content-search/status` returns index status (`phase: ready`)
+- ✅ `http://127.0.0.1:<port>/api/content-search/status` returns `phase: ready`
+
+```bash
+curl -s "http://127.0.0.1:3080/api/content-search/status" | head -c 200
+# expected: {"phase":"ready","started":true,"scanned":197,"total":197,"failed":0,"sessions":193,...}
+```
+
+> If `sessions: 0` while `scanned` is greater than 0, dsh changed its log filename again —
+> extend the file probe list in `lib/index.js` (`session*.jsonl(.zstd)`).
 
 ### Upgrading
 
 ```bash
-# Pull the latest code, then overwrite lib/ and package.json in the plugins directory
-Copy-Item -Recurse -Force dsh-content-search\* "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search\"
-# Restart the app
+# npm install
+dsh plugin --profile web add @phper95/dsh-content-search@latest
+# or
+cd ~/.dsh/profiles/web && pnpm update @phper95/dsh-content-search
+
+# source install
+cd ~/.dsh/plugins/dsh-content-search && git pull
+
+systemctl --user restart dsh-web
 ```
 
 ## 🚀 Usage

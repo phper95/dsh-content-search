@@ -2,7 +2,7 @@
 
 > DeepSeek Harness 全局对话内容搜索插件：**跨所有工作区全文搜索会话内容**，消息级命中 + 关键词高亮 + **一键跳转到具体消息位置**。
 
-[English README](./README.en.md)
+[English README](./README.en.md) | [GitHub 仓库](https://github.com/phper95/dsh-content-search) | [npm](https://www.npmjs.com/package/@phper95/dsh-content-search)
 
 ## ⚠️ 关于本项目
 
@@ -45,40 +45,53 @@
 | 标准安装（默认） | `~/.dsh`（即 `%USERPROFILE%\.dsh`） |
 | 自定义（设置了 `$DSH_HOME` 环境变量） | `$DSH_HOME` |
 
-下文以 `%APPDATA%\DeepWharf\harness` 为例，请按你的实际路径替换。
+下面的 npm 安装方式不需要手动指定这些路径；只有「方式二（本地源码安装）」才需要按上表替换路径。
 
-### 方式一：手动安装（通用，推荐）
+### 方式一：npm 安装（推荐）
 
-**1. 获取插件源码**
+已发布到 npm：**[@phper95/dsh-content-search](https://www.npmjs.com/package/@phper95/dsh-content-search)**
+
+```bash
+dsh plugin --profile web add @phper95/dsh-content-search
+```
+
+该命令会把包装进 profile（`~/.dsh/profiles/web/`）并自动登记到 `dsh.profile.bundles`，
+包自带的 `cordis.patch.yml` 由 dsh 自动合并。
+
+装完重启：
+
+```bash
+systemctl --user restart dsh-web        # 或重启桌面应用
+```
+
+<details>
+<summary>命令不可用时的等价手动步骤</summary>
+
+```bash
+# 1. 装进 profile
+cd ~/.dsh/profiles/web && pnpm add @phper95/dsh-content-search
+
+# 2. 登记 bundle（编辑 package.json，在 dsh.profile.bundles 末尾加一条）
+#    "@phper95/dsh-content-search"
+
+# 3. 重启
+systemctl --user restart dsh-web
+```
+
+</details>
+
+### 方式二：本地源码安装（开发 / 未发布时的用法）
 
 ```bash
 git clone https://github.com/phper95/dsh-content-search.git
-# 或下载 ZIP 并解压：https://github.com/phper95/dsh-content-search/archive/refs/heads/main.zip
-```
-
-**2. 复制到 DSH 插件目录**
-
-```bash
-# Windows（PowerShell）
-Copy-Item -Recurse dsh-content-search "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search"
-
-# 其他系统
 cp -r dsh-content-search ~/.dsh/plugins/dsh-content-search
-```
 
-**3. 创建 Junction / 符号链接（让包解析器能找到插件）**
-
-```bash
-# Windows（需管理员或开发者模式支持 mklink）
-mklink /J "%APPDATA%\DeepWharf\harness\profiles\node_modules\dsh-content-search" "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search"
-
-# 其他系统
+# scope 包需要两级目录
+mkdir -p ~/.dsh/profiles/node_modules/@phper95
 ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/@phper95/dsh-content-search
 ```
 
-**4. 注册插件**
-
-推荐用 bundle 方式（dsh 会自动合并包内的 `cordis.patch.yml`）。编辑 `~/.dsh/profiles/web/package.json`：
+再编辑 `~/.dsh/profiles/web/package.json`：
 
 ```json
 {
@@ -93,45 +106,32 @@ ln -s ~/.dsh/plugins/dsh-content-search ~/.dsh/profiles/node_modules/@phper95/ds
 }
 ```
 
-<details>
-<summary>备用：直接写 loader patch</summary>
-
-在 `profiles/web/cordis.patch.yml` 末尾追加：
-
-```yaml
-- insert:
-    - id: content-search
-      name: '@phper95/dsh-content-search'
-```
-
-</details>
-
-**5. 重启 DeepSeek Harness 应用**
-
-重启后侧边栏底部出现 **「内容搜索」** 按钮即安装成功。
-
-### 方式二：`dsh plugin` 命令（若你的环境可用）
-
-```bash
-dsh plugin --profile web add link:..\..\plugins\dsh-content-search
-```
-
-> 该命令本质是转发给 pnpm 安装依赖，具体以你本机 `dsh plugin --help` 输出为准；方式一的手动步骤最通用、最可靠。
-
 ### 验证安装
 
 - ✅ 侧边栏底部出现 **「内容搜索」** 按钮（或按 **Ctrl+F** 呼出面板）
 - ✅ 输入关键词能搜到历史会话内容
-- ✅ 访问 `http://127.0.0.1:<端口>/api/content-search/status` 返回索引状态（`phase: ready`，`sessions` 应大于 0）
+- ✅ `http://127.0.0.1:<端口>/api/content-search/status` 返回 `phase: ready`
 
-> 若 `sessions: 0` 而 `scanned` 大于 0，说明 dsh 日志文件名又是新格式，需扩展 `lib/index.js` 里的文件探测列表。
+```bash
+curl -s "http://127.0.0.1:3080/api/content-search/status" | head -c 200
+# 期望: {"phase":"ready","started":true,"scanned":197,"total":197,"failed":0,"sessions":193,...}
+```
+
+> 若 `sessions: 0` 而 `scanned` 大于 0，说明 dsh 又换了日志文件名，需要扩展
+> `lib/index.js` 里的文件探测列表（`session*.jsonl(.zstd)`）。
 
 ### 升级插件
 
 ```bash
-# 重新拉取最新代码后，覆盖 plugins 目录中的 lib/ 与 package.json
-Copy-Item -Recurse -Force dsh-content-search\* "%APPDATA%\DeepWharf\harness\plugins\dsh-content-search\"
-# 重启应用即可
+# npm 安装的
+dsh plugin --profile web add @phper95/dsh-content-search@latest
+# 或
+cd ~/.dsh/profiles/web && pnpm update @phper95/dsh-content-search
+
+# 源码安装的
+cd ~/.dsh/plugins/dsh-content-search && git pull
+
+systemctl --user restart dsh-web
 ```
 
 ## 🚀 使用
