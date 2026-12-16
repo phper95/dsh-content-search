@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.1 — 文档与包信息更新
+
+无代码变更，仅修正仓库与文档信息。
+
+- README（中/英文）：安装方式改为 npm 优先，仓库地址统一指向
+  `github.com/phper95/dsh-content-search`；移除 fork 来源链接
+- CHANGELOG：移除 fork 来源说明
+- LICENSE：版权行改为双署名（保留原作者版权声明 + 本次修改署名）
+- 底部版权行改为 `© 2026 phper95`
+
 ## 1.0.0 — 适配 dsh 0.2.3+
 
 在 dsh **0.2.3-alpha.4**（日志格式 `session.v4.jsonl.zstd`）上实测修复了三个
