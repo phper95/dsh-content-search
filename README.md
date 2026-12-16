@@ -4,10 +4,9 @@
 
 [English README](./README.en.md) | [GitHub 仓库](https://github.com/phper95/dsh-content-search) | [npm](https://www.npmjs.com/package/@phper95/dsh-content-search)
 
-## ⚠️ 关于本项目
+## ⚠️ 兼容性说明
 
-本仓库 fork 自 [animerqi/dsh-global-search](https://github.com/animerqi/dsh-global-search)（MIT），
-针对 **dsh 0.2.3+（session.v4 日志格式）** 修复了三个导致插件在较新版本上完全不可用的问题：
+针对 **dsh 0.2.3+（session.v4 日志格式）** 修复了三个导致插件完全不可用的问题：
 
 | # | 问题 | 现象 | 修复 |
 |---|---|---|---|
@@ -15,7 +14,6 @@
 | 2 | 点击结果用 `ctx.get('sessions').open()` | 新版该服务不存在，点击无任何反应 | 改用 `uiWorkspace.openSession(id)`，并保留旧 API 回退 |
 | 3 | 角色过滤先于文本匹配 | 正确消息被 `[data-message-bubble]` 判定提前过滤，永远定位不到 | 文本匹配优先，角色仅作降级校验；并按证据长度排序避免短词误命中 |
 
-原项目版权归 animerqi 所有，见 [LICENSE](./LICENSE)。
 
 ## ✨ 功能
 
@@ -173,4 +171,4 @@ lib/client.js   Client 半：侧边栏按钮 + 搜索面板 + 快捷键 + DOM �
 
 ## 📄 许可证
 
-[MIT](./LICENSE) © 2026 animerqi
+[MIT](./LICENSE) © 2026 phper95

@@ -4,10 +4,9 @@
 
 [中文 README](./README.md) | [GitHub Repository](https://github.com/phper95/dsh-content-search) | [npm](https://www.npmjs.com/package/@phper95/dsh-content-search)
 
-## ⚠️ About this project
+## ⚠️ Compatibility notes
 
-Forked from [animerqi/dsh-global-search](https://github.com/animerqi/dsh-global-search) (MIT),
-with fixes for **dsh 0.2.3+ (`session.v4` log format)**: the original was completely unusable there.
+Three fixes make the plugin work again on **dsh 0.2.3+ (`session.v4` log format)**:
 
 | # | Issue | Symptom | Fix |
 |---|---|---|---|
@@ -15,7 +14,6 @@ with fixes for **dsh 0.2.3+ (`session.v4` log format)**: the original was comple
 | 2 | Click used `ctx.get('sessions').open()` | Service gone in newer dsh, click did nothing | Use `uiWorkspace.openSession(id)`, keep old API as fallback |
 | 3 | Role filter ran before text matching | Correct message filtered out by `[data-message-bubble]`, never located | Text match first, role only as fallback check |
 
-Original work © animerqi — see [LICENSE](./LICENSE).
 
 ## ✨ Features
 
@@ -173,4 +171,4 @@ lib/client.js   Client half: sidebar button + search panel + hotkey + DOM-based 
 
 ## 📄 License
 
-[MIT](./LICENSE) © 2026 animerqi
+[MIT](./LICENSE) © 2026 phper95

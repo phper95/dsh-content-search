@@ -1,8 +1,5 @@
 # 更新日志
 
-本项目 fork 自 [animerqi/dsh-global-search](https://github.com/animerqi/dsh-global-search)（MIT）。
-原项目版权归 animerqi 所有。
-
 ## 1.0.0 — 适配 dsh 0.2.3+
 
 在 dsh **0.2.3-alpha.4**（日志格式 `session.v4.jsonl.zstd`）上实测修复了三个
