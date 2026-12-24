@@ -1,6 +1,6 @@
 {
   "name": "@phper95/dsh-content-search",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "DeepSeek Harness 全局对话内容搜索插件：跨所有工作区全文搜索会话内容（消息级命中、关键词高亮、一键跳转会话）",
   "type": "module",
   "main": "lib/index.js",
