@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.2 — 修复客户端模块注册 id
+
+改为 scope 包名后，`lib/client.js` 里 `__ModuleLoader__.load({ id })` 的 id 仍是旧的
+无 scope 名 `dsh-content-search`，而加载器按包名 `@phper95/dsh-content-search` 查找，
+导致客户端插件未能注册，侧栏按钮与 Ctrl+F 全部失效（控制台报
+`duplicate factory registration for "dsh-content-search"` 和
+`loaded without registering "@phper95/dsh-content-search"`）。
+
+修复：模块 id 改为与 `package.json` 的 `name` 完全一致（`@phper95/dsh-content-search`）。
+
 ## 1.0.1 — 文档与包信息更新
 
 无代码变更，仅修正仓库与文档信息。
